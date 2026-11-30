@@ -1,0 +1,17 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: !reset null
+    ports: !reset []
+
+  redis:
+    image: redis:7-alpine
+    container_name: !reset null
+    ports: !reset []
+
+  lab5:
+    image: ${LAB5_IMAGE:?}
+    build: !reset null
+    container_name: !reset null
+    ports: !override
+      - "127.0.0.1::8080"
