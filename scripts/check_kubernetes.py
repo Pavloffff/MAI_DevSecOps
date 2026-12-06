@@ -9,21 +9,21 @@ from urllib.request import ProxyHandler, Request, build_opener
 
 
 @contextmanager
-def forward_api():
+def forward_api(namespace="lab5"):
     command = [
         "kubectl", "--kubeconfig", str(Path.home() / ".kube/mai-lab5.yaml"),
-        "--context", "kind-mai-lab5", "-n", "lab5", "port-forward",
+        "--context", "kind-mai-lab5", "-n", namespace, "port-forward",
         "--address", "127.0.0.1", "service/api", ":8080",
     ]
     
     with subprocess.Popen(command, stdout=subprocess.PIPE, text=True) as process:
         try:
             if not select.select([process.stdout], [], [], 30)[0]:
-                raise RuntimeError("Port forward timed out")
+                raise RuntimeError("port forward timed out")
             
             match = re.search(r"Forwarding from 127\.0\.0\.1:(\d+)", process.stdout.readline())
             if not match:
-                raise RuntimeError("Port forward failed")
+                raise RuntimeError("port forward failed")
             
             yield "http://127.0.0.1:" + match[1]
         
@@ -40,7 +40,7 @@ def request(base, path, body=None, token=None):
     req = Request(base + path, data=payload, headers=headers)
     
     with build_opener(ProxyHandler({})).open(req, timeout=15) as response:
-        print(f"{req.get_method()} {path}: HTTP {response.status}")
+        print(f"request: {req.get_method()} {path}: HTTP {response.status}")
         return json.load(response)
 
 
@@ -56,7 +56,7 @@ def check_program(base):
     login = request(base, "/users/login", account)
     
     if login.get("status") is not True or not login.get("token"):
-        raise RuntimeError("Login failed")
+        raise RuntimeError("login failed")
     
     token = login["token"]
 
@@ -77,9 +77,9 @@ def check_program(base):
     expected = (talk["id"], title, event["id"], user["id"])
     actual = [(row["id"], row["title"], row["event_id"], row["user_id"]) for row in program or []]
     if actual != [expected]:
-        raise RuntimeError("Program mismatch")
+        raise RuntimeError("program mismatch")
 
-    print(f"Конференция {event['id']}, доклад {talk['id']}: {title}")
+    print(f"event {event['id']}, talk {talk['id']}: {title}")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,10 @@
+{
+  "name": "lab5-recovery-no-talks",
+  "event_id": 13,
+  "talks": [],
+  "sha256": "8c69128a66a637abe0a50147274dabaff5e4c4361e262372f6b0c677ad3cb4cd",
+  "phase": "Completed",
+  "warnings": 0,
+  "volume_operation": "lab5-recovery-no-talks-5lhtr",
+  "volume_phase": "Completed"
+}

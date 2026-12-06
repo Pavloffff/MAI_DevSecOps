@@ -1,0 +1,24 @@
+reference v2
+request: POST /users/login: HTTP 200
+request: GET /events/13/talks: HTTP 200
+program matches, talks: 3
+exit: 0
+
+reference v1
+request: POST /users/login: HTTP 200
+request: GET /events/13/talks: HTTP 200
+extra talk 17: Проверка глазами участника
+exit: 1
+
+modified reference
+request: POST /users/login: HTTP 200
+request: GET /events/13/talks: HTTP 200
+missing talk 9999: Контрольный доклад
+extra talk 17: Проверка глазами участника
+renamed talk 15: Первоначальное название -> Резервная копия базы
+exit: 1
+
+invalid credentials
+request: POST /users/login: HTTP 200
+error [login]: login failed
+exit: 2

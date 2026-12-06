@@ -13,7 +13,7 @@ if [[ ! -d "$lab" ]] || ! docker image inspect mai-devsecops-lab5:761a40c >/dev/
     bash "$root/scripts/prepare_sources.sh"
 fi
 if [[ $(git -C "$lab" rev-parse HEAD) != "$commit" || -n $(git -C "$lab" status --porcelain -- .) ]]; then
-    echo "Source checkout mismatch" >&2
+    echo "source checkout mismatch" >&2
     exit 1
 fi
 

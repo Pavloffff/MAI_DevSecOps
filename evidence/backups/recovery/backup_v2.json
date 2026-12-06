@@ -1,0 +1,23 @@
+{
+  "name": "lab5-recovery-v2",
+  "event_id": 13,
+  "talks": [
+    [
+      15,
+      "Резервная копия базы"
+    ],
+    [
+      16,
+      "Восстановление программы"
+    ],
+    [
+      17,
+      "Проверка глазами участника"
+    ]
+  ],
+  "sha256": "0593f7112e76b83e7e821cff0093fb469e3751ebb78575747f93e9dc30ff6ce1",
+  "phase": "Completed",
+  "warnings": 0,
+  "volume_operation": "lab5-recovery-v2-vdxp5",
+  "volume_phase": "Completed"
+}

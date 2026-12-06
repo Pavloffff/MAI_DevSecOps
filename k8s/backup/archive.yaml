@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: lab5-archive
+  labels:
+    lab5-backup: include
+  annotations:
+    backup.velero.io/backup-volumes: archive
+spec:
+  containers:
+    - name: postgres-client
+      image: postgres:16-alpine
+      command: [sleep, infinity]
+      volumeMounts:
+        - {name: archive, mountPath: /archive}
+      env:
+        - {name: PGDATABASE, value: conference_db}
+        - {name: PGHOST, value: postgres}
+        - {name: PGUSER, value: postgres}
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef: {name: lab5-config, key: postgres_password}
+  volumes:
+    - name: archive
+      emptyDir: {}

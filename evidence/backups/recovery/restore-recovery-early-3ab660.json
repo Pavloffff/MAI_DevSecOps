@@ -1,0 +1,21 @@
+{
+  "namespace": "restore-recovery-early-3ab660",
+  "backup": "lab5-recovery-v1",
+  "phase": "Completed",
+  "warnings": 0,
+  "volume_operation": "restore-recovery-early-3ab660-chf77",
+  "volume_phase": "Completed",
+  "source_pv": "pvc-42c32fa4-c199-498d-89ad-25bafbe957cf",
+  "restored_pv": "pvc-22f310df-2151-4b54-b359-7fb3dd451dbb",
+  "tables_before_import": 0,
+  "redis_keys_before_api": 0,
+  "restored_sha256": "93db1a8b81f91480f066bc0527fa2e2e379d38a5e1e177320f09754ab1e20305",
+  "event_id": 13,
+  "talk_ids": [
+    15,
+    16
+  ],
+  "login_ok": true,
+  "api_connected_to_target_stores": true,
+  "program_matches": true
+}

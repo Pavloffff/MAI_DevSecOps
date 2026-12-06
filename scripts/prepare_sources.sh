@@ -10,7 +10,7 @@ scripts=$(cd "$(dirname "$0")" && pwd)
 export LAB5_IMAGE=mai-devsecops-lab5:761a40c
 
 if (( $# > 1 )) || [[ $# == 1 && $1 != --keep ]]; then
-    echo "Usage: bash prepare_sources.sh [--keep]" >&2
+    echo "usage: bash prepare_sources.sh [--keep]" >&2
     exit 2
 fi
 
@@ -49,12 +49,12 @@ trap 'exit 143' TERM
 
 if [[ $(git -C "$source_dir" rev-parse HEAD) != "$commit" ]] ||
    [[ -n $(git -C "$source_dir" status --porcelain -- lab5) ]]; then
-    echo "Source checkout mismatch" >&2
+    echo "source checkout mismatch" >&2
     exit 1
 fi
 
 if ! docker image inspect "$LAB5_IMAGE" >/dev/null 2>&1; then
-    echo "Building lab5..." >&2
+    echo "building lab5..." >&2
     docker build --quiet -f "$scripts/lab5.Dockerfile" -t "$LAB5_IMAGE" "$lab" >/dev/null
 fi
 
@@ -71,12 +71,12 @@ for ((attempt=0; attempt<45; attempt++)); do
     sleep 1
 done
 if [[ $status != 200 ]]; then
-    echo "API unavailable" >&2
+    echo "api unavailable" >&2
     exit 1
 fi
 
 redis=$("${compose[@]}" exec -T redis redis-cli ping </dev/null)
-[[ $redis == PONG ]] || { echo "Redis unavailable" >&2; exit 1; }
+[[ $redis == PONG ]] || { echo "redis unavailable" >&2; exit 1; }
 
 psql=("${compose[@]}" exec -T postgres psql -X -U postgres -d conference_db -v ON_ERROR_STOP=1)
 version=$("${psql[@]}" -Atc 'SHOW server_version' </dev/null)
@@ -86,19 +86,19 @@ SELECT (SELECT count(*) FROM users),
        (SELECT count(*) FROM talks),
        (SELECT count(*) FROM talks WHERE title = 'Проверка глазами участника');" </dev/null)
 
-printf 'Коммит lab5: %s\n' "$commit"
-printf 'API: GET %s/ping -> HTTP %s\n' "$url" "$status"
-printf 'Redis: %s\nPostgreSQL: %s\n' "$redis" "$version"
+printf 'lab5 commit: %s\n' "$commit"
+printf 'api: GET %s/ping -> HTTP %s\n' "$url" "$status"
+printf 'redis: %s\npostgres: %s\n' "$redis" "$version"
 printf 'users | events | talks | control_talk\n'
 read -r users events talks control_talk <<< "$counts"
 printf '%5s | %6s | %5s | %s\n' "$users" "$events" "$talks" "$control_talk"
 
 if [[ $counts != '10 10 10 0' ]]; then
-    echo "Unexpected seed data" >&2
+    echo "unexpected seed data" >&2
     exit 1
 fi
 
 if [[ ${1:-} == --keep ]]; then
-    printf 'Сервис доступен по адресу %s. Нажмите Enter для остановки.\n' "$url" >&2
+    printf 'service running at %s. press enter to stop.\n' "$url" >&2
     read -r || true
 fi

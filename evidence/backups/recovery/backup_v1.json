@@ -1,0 +1,19 @@
+{
+  "name": "lab5-recovery-v1",
+  "event_id": 13,
+  "talks": [
+    [
+      15,
+      "Резервная копия базы"
+    ],
+    [
+      16,
+      "Восстановление программы"
+    ]
+  ],
+  "sha256": "93db1a8b81f91480f066bc0527fa2e2e379d38a5e1e177320f09754ab1e20305",
+  "phase": "Completed",
+  "warnings": 0,
+  "volume_operation": "lab5-recovery-v1-sdgkw",
+  "volume_phase": "Completed"
+}

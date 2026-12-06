@@ -43,7 +43,7 @@ def login(base, state, allow_registration):
         auth = request(base, "/users/login", account)
 
     if not auth["status"] or not auth["token"]:
-        raise ValueError("Login failed")
+        raise ValueError("login failed")
     
     return auth["token"]
 
@@ -93,11 +93,11 @@ def update_program(base, state, token, count, previous):
     titles = [row["title"] for row in rows]
     
     if len(set(titles)) != len(titles) or not set(titles) <= set(TITLES[:count]):
-        raise ValueError("Unexpected program")
+        raise ValueError("unexpected program")
     
     for saved in previous:
         if saved not in rows:
-            raise ValueError("First two talks changed")
+            raise ValueError("first two talks changed")
 
     for index, title in enumerate(TITLES[:count]):
         if title in titles:
@@ -115,7 +115,7 @@ def update_program(base, state, token, count, previous):
             or len({row["id"] for row in rows}) != count
             or any(row["event_id"] != event_id or row["user_id"] != state["user_id"] for row in rows)
             or any(saved not in rows for saved in previous)):
-        raise ValueError("Program mismatch")
+        raise ValueError("program mismatch")
     
     return rows
 
@@ -126,16 +126,16 @@ def prepare(step, run, private):
     target = first if step == "create" else output / "program_v2.json"
  
     if step == "add-third" and not first.is_file():
-        raise ValueError("Run create first")
+        raise ValueError("run create first")
  
     if target.exists():
-        print(f"Already saved: {target.relative_to(ROOT)}")
+        print(f"already saved: {target.relative_to(ROOT)}")
         return
 
     state_file = private / "state.json"
     if not state_file.exists():
         if step != "create":
-            raise ValueError("Missing run credentials")
+            raise ValueError("missing run credentials")
  
         save_json(state_file, {"account": {
             "email": f"program-{secrets.token_hex(8)}@example.org",
@@ -146,7 +146,7 @@ def prepare(step, run, private):
     previous = load_json(first) if step == "add-third" else []
  
     if step == "add-third" and (len(previous) != 2 or set(row["title"] for row in previous) != set(TITLES[:2])):
-        raise ValueError("Invalid first reference")
+        raise ValueError("invalid first reference")
 
     with forward_api() as base:
         token = login(base, state, allow_registration="user_id" not in state)
@@ -157,9 +157,9 @@ def prepare(step, run, private):
  
     save_json(target, rows)
  
-    print(f"Конференция {event_id}, докладов: {len(rows)}")
+    print(f"event {event_id}, talks: {len(rows)}")
     for row in rows:
-        print(f'{row["id"]}: {row["title"]}')
+        print(f'talk {row["id"]}: {row["title"]}')
  
     print(target.relative_to(ROOT))
 
@@ -167,11 +167,11 @@ def prepare(step, run, private):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("step", choices=["create", "add-third"])
-    parser.add_argument("run", help="Run name, for example demo")
+    parser.add_argument("run", help="run name, for example demo")
     args = parser.parse_args()
     
     if not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}", args.run):
-        parser.error("Invalid run name")
+        parser.error("invalid run name")
 
     private = Path.home() / ".local/state/mai-devsecops/programs" / args.run
     private.mkdir(parents=True, exist_ok=True, mode=0o700)

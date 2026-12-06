@@ -1,0 +1,46 @@
+{
+  "event_id": 13,
+  "partial": {
+    "backup": "lab5-recovery-no-talks",
+    "namespace": "restore-recovery-empty-3a9f68",
+    "talks_in_db": 0,
+    "conference_in_db": 1,
+    "checks": [
+      {
+        "reference": "program_v2.json",
+        "exit_code": 1,
+        "output": [
+          "request: POST /users/login: HTTP 200",
+          "request: GET /events/13/talks: HTTP 200",
+          "missing talk 15: Резервная копия базы",
+          "missing talk 16: Восстановление программы",
+          "missing talk 17: Проверка глазами участника"
+        ]
+      }
+    ]
+  },
+  "early": {
+    "backup": "lab5-recovery-v1",
+    "namespace": "restore-recovery-early-3ab660",
+    "checks": [
+      {
+        "reference": "program_v1.json",
+        "exit_code": 0,
+        "output": [
+          "request: POST /users/login: HTTP 200",
+          "request: GET /events/13/talks: HTTP 200",
+          "program matches, talks: 2"
+        ]
+      },
+      {
+        "reference": "program_v2.json",
+        "exit_code": 1,
+        "output": [
+          "request: POST /users/login: HTTP 200",
+          "request: GET /events/13/talks: HTTP 200",
+          "missing talk 17: Проверка глазами участника"
+        ]
+      }
+    ]
+  }
+}
