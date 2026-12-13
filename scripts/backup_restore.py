@@ -148,6 +148,7 @@ def backup(run, version, reference, output, *, exclude_talks=False):
             raise ValueError("dump differs from the reference")
     
         record = {"name": name, "event_id": event_id, "talks": expected,
+                  "source_pv": item(SOURCE, "pvc", "pgdata")["spec"]["volumeName"],
                   "sha256": helper(SOURCE, "sha256sum", ARCHIVE).split()[0]}
     
         save_json(path, record)
@@ -170,9 +171,7 @@ def backup(run, version, reference, output, *, exclude_talks=False):
 def restore_service(target, record, private, output):
     create(target, "Namespace", target)
 
-    original = item(SOURCE, "pvc", "pgdata")["spec"]
-    claim = {key: original[key] for key in ("accessModes", "resources", "storageClassName")}
-    create(target, "PersistentVolumeClaim", "pgdata", spec=claim)
+    kube(target, "create", "-f", str(ROOT / "k8s/pgdata.yaml"))
     
     # Пустой ConfigMap оставляет init-каталог PostgreSQL без schema.sql и data.sql.
     create(target, "ConfigMap", "lab5-seed")
@@ -194,7 +193,12 @@ def restore_service(target, record, private, output):
     for app in ("postgres", "redis"):
         kube(target, "rollout", "status", f"deployment/{app}", "--timeout=150s")
 
-    result["source_pv"] = original["volumeName"]
+    # У старых копий имя исходного тома есть только в кластере, если заявка еще существует.
+    result["source_pv"] = record.get("source_pv")
+    if not result["source_pv"]:
+        result["source_pv"] = kube(SOURCE, "get", "pvc", "pgdata", "--ignore-not-found",
+                                   "-o", "jsonpath={.spec.volumeName}") or None
+
     result["restored_pv"] = item(target, "pvc", "pgdata")["spec"]["volumeName"]
     result["tables_before_import"] = int(sql(target, "SELECT count(*) FROM pg_tables WHERE schemaname='public'"))
     result["redis_keys_before_api"] = int(kube(target, "exec", "deploy/redis", "--", "redis-cli", "DBSIZE"))

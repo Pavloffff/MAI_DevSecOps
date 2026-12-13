@@ -47,7 +47,7 @@ if [[ -z $("${k[@]}" get secret lab5-config --ignore-not-found -o name) ]]; then
         --from-file="$work/postgres_password" --from-file="$work/config_vars.yaml"
 fi
 
-"${k[@]}" apply -f "$root/k8s/postgres.yaml" -f "$root/k8s/redis.yaml"
+"${k[@]}" apply -f "$root/k8s/pgdata.yaml" -f "$root/k8s/postgres.yaml" -f "$root/k8s/redis.yaml"
 for service in postgres redis; do
     "${k[@]}" rollout status "deployment/$service" --timeout=180s
 done
